@@ -1,0 +1,46 @@
+# SBT
+target/
+project/target/
+project/project/
+.bsp/
+
+# Scala/Java
+*.class
+*.log
+*.jar
+
+# IDE
+.idea/
+.idea_modules/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.metals/
+.bloop/
+.scala-build/
+metals.sbt
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Build artifacts
+dist/
+build/
+out/
+
+# Temporary files
+*.swp
+*.swo
+*~
+.cache/
+
+# Logs
+logs/
+*.log
+
+# Environment
+.env
+.env.local
