@@ -72,6 +72,10 @@ spec:
     - ""                                   # filterQueries (empty = all)
     - "false"                              # onlyWarn
   sparkVersion: "3.5.2"
+  sparkConf:
+    # ==================== Additional JARs ====================
+    # spark-sql-perf jar needed for TPCDSTables class (not bundled in assembly)
+    "spark.jars": "local:///opt/spark/examples/jars/spark-sql-perf_2.12-0.5.1-SNAPSHOT.jar"
   driver:
     cores: 4
     memory: "8g"
@@ -195,7 +199,6 @@ This project stands on the shoulders of giants. A big thank you to the maintaine
 - **[spark-sql-perf TPC-DS 4.0 fork](https://github.com/heyujiao99/spark-sql-perf)** by [@heyujiao99](https://github.com/heyujiao99) - Added support for TPC-DS 4.0 queries
 - **[TPC-DS Toolkit v4.0](https://github.com/heyujiao99/tpcds-kit)** by [@heyujiao99](https://github.com/heyujiao99) - Updated data generation tools for TPC-DS 4.0
 - **[Apache Spark](https://spark.apache.org/)** - The distributed computing engine that powers it all
-- **[NVIDIA RAPIDS Accelerator](https://nvidia.github.io/spark-rapids/)** - GPU acceleration for Spark workloads
 - **[TPC](http://www.tpc.org/)** - For creating and maintaining the TPC-DS benchmark standard
 
 Your work makes projects like this possible.
