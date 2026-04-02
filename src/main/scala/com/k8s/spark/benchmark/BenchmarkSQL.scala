@@ -78,7 +78,7 @@ object BenchmarkSQL {
       useStringForDate = false
     )
 
-        // Create tables (temporary or external with CBO)
+    // Create tables (temporary or external with CBO)
     if (format == "iceberg") {
       require(icebergDatabase.nonEmpty, "Iceberg format requires icebergDatabase argument (arg 10)")
       println(s"Using Iceberg database: $icebergDatabase")
@@ -91,7 +91,7 @@ object BenchmarkSQL {
       println(s"Creating external tables in database: $databaseName")
       Try(spark.sql(s"CREATE DATABASE $databaseName"))
       tables.createExternalTables(tpcdsDataDir, format, databaseName, overwrite = true, discoverPartitions = true)
-      tables.analyzeTables(databaseName, analyzeColumns = true)
+      tables.analyzeTables(databaseName, format, analyzeColumns = true)
       spark.conf.set("spark.sql.cbo.enabled", "true")
       println("Cost-Based Optimization (CBO) enabled")
     } else {
