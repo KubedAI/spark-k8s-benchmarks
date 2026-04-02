@@ -40,6 +40,7 @@ object BenchmarkSQL {
     val optimizeQueries = Try(args(6).toBoolean).getOrElse(false)
     val filterQueries = Try(args(7).toString).getOrElse("")
     val onlyWarn = Try(args(8).toBoolean).getOrElse(false)
+    val icebergDatabase = Try(args(9).toString).getOrElse("")
 
     val databaseName = "tpcds_db"
     val timeout = 24 * 60 * 60 // 24 hours
@@ -56,6 +57,7 @@ object BenchmarkSQL {
     println(s"Optimize Queries  : $optimizeQueries")
     println(s"Filter Queries    : ${if (filterQueries.isEmpty) "ALL" else filterQueries}")
     println(s"Log Level         : ${if (onlyWarn) "WARN" else "INFO"}")
+    println(s"Iceberg Database  : ${if (icebergDatabase.isEmpty) "N/A" else icebergDatabase}")
     println("=" * 80)
 
     val spark = SparkSession
@@ -76,8 +78,16 @@ object BenchmarkSQL {
       useStringForDate = false
     )
 
-    // Create tables (temporary or external with CBO)
-    if (optimizeQueries) {
+        // Create tables (temporary or external with CBO)
+    if (format == "iceberg") {
+      require(icebergDatabase.nonEmpty, "Iceberg format requires icebergDatabase argument (arg 10)")
+      println(s"Using Iceberg database: $icebergDatabase")
+      spark.sql(s"USE $icebergDatabase")
+      if (optimizeQueries) {
+        spark.conf.set("spark.sql.cbo.enabled", "true")
+        println("Cost-Based Optimization (CBO) enabled")
+      }
+    } else if (optimizeQueries) {
       println(s"Creating external tables in database: $databaseName")
       Try(spark.sql(s"CREATE DATABASE $databaseName"))
       tables.createExternalTables(tpcdsDataDir, format, databaseName, overwrite = true, discoverPartitions = true)
