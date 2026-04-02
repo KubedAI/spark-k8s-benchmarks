@@ -19,9 +19,9 @@ if [ -d "$BUILD_DIR" ]; then
 fi
 
 # Clone the repository
-echo "Cloning spark-sql-perf (support-tpcds-v4.0 branch)..."
-git clone --depth 1 --branch support-tpcds-v4.0 \
-  https://github.com/heyujiao99/spark-sql-perf.git \
+echo "Cloning spark-sql-perf (support-iceberg-tpcds-v4.0 branch)..."
+git clone --depth 1 --branch support-iceberg-tpcds-v4.0 \
+  https://github.com/KubedAI/spark-sql-perf.git \
   "$BUILD_DIR"
 
 cd "$BUILD_DIR"
