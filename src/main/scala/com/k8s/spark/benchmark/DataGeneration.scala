@@ -17,7 +17,7 @@ import scala.util.Try
  *   outputLocation: S3/HDFS path for generated data (e.g., s3://bucket/TPCDS-TEST-1TB/). Not used for iceberg.
  *   dsdgenDir: Path to dsdgen binary directory (usually /opt/tpcds-kit/tools)
  *   scaleFactor: Dataset size in GB (e.g., 1, 10, 100, 1000)
- *   format: Output format (default: parquet, options: parquet, orc, csv, iceberg)
+ *   format: Output format (default: parquet, options: parquet, orc, csv, text, iceberg)
  *   overwrite: Overwrite existing data (default: false)
  *   partitionTables: Partition large tables (default: true)
  *   numPartitions: Number of partitions for parallel generation (default: 100)
@@ -30,9 +30,11 @@ object DataGeneration {
   private val usage = "Usage: DataGeneration <outputLocation> <dsdgenDir> <scaleFactor> [format] [overwrite] " +
     "[partitionTables] [numPartitions] [icebergNamespace] [computeStats]"
 
-  // S3 Tables allows only lowercase letters, numbers and underscores in a namespace,
-  // and the first and last characters must be a letter or a number.
-  private val icebergNamespacePattern = "^[A-Za-z_][A-Za-z0-9_]*\\.[a-z0-9]([a-z0-9_]*[a-z0-9])?$".r
+  private val formats = Set("parquet", "orc", "csv", "text", "iceberg")
+
+  // S3 Tables: lowercase letters, numbers and underscores, a letter or number at each end, no "aws" prefix.
+  // Glue: 252 characters or fewer.
+  private val icebergNamespacePattern = "^[A-Za-z_][A-Za-z0-9_]*\\.(?!aws)[a-z0-9]([a-z0-9_]{0,250}[a-z0-9])?$".r
 
   private def optionalArg[T](args: Array[String], index: Int, name: String, default: T)(parse: String => T): T = {
     if (args.length <= index) {
@@ -50,7 +52,10 @@ object DataGeneration {
     val outputLocation = args(0)
     val dsdgenDir = args(1)
     val scaleFactor = args(2)
-    val format = optionalArg(args, 3, "format", "parquet")(identity)
+    val format = optionalArg(args, 3, "format", "parquet") { v =>
+      require(formats.contains(v))
+      v
+    }
     val overwrite = optionalArg(args, 4, "overwrite", false)(_.toBoolean)
     val partitionTables = optionalArg(args, 5, "partitionTables", true)(_.toBoolean)
     val numPartitions = optionalArg(args, 6, "numPartitions", 100) { v =>
@@ -63,8 +68,9 @@ object DataGeneration {
     val isIceberg = format == "iceberg"
     if (isIceberg) {
       require(icebergNamespacePattern.findFirstIn(icebergNamespace).isDefined,
-        s"Iceberg format requires icebergNamespace (argument 8) as <catalog>.<namespace> with a lowercase " +
-          s"namespace of letters, numbers and underscores, got '$icebergNamespace'")
+        s"Iceberg format requires icebergNamespace (argument 8) as <catalog>.<namespace>. The namespace must " +
+          s"have 1 to 252 lowercase letters, numbers or underscores, a letter or number at each end, and " +
+          s"must not start with 'aws'. Got '$icebergNamespace'")
     }
 
     println("=" * 80)
